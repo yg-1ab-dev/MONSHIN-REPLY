@@ -3,947 +3,688 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MONSHIN & REPLY | 案A マッサージ・サロン特化 MVP</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#fdf2f8',
-              100: '#fce7f3',
-              500: '#ec4899',
-              600: '#db2777',
-              700: '#be185d',
-            },
-            slateink: {
-              850: '#172033',
-            },
-          },
-        },
-      },
-    };
-  </script>
+  <title>MONSHIN & REPLY — 業種特化型AI受付アシスタント（途中開発MVP）</title>
   <style>
-    /* スクロールバーやコピー通知の微調整 */
-    .toast-enter {
-      animation: toastSlideUp 0.22s ease-out forwards;
+    :root {
+      --bg: #fff8fc;
+      --surface: #ffffff;
+      --surface-soft: #fdf2f8;
+      --border: #f3d1e6;
+      --text: #271924;
+      --muted: #6e5568;
+      --accent: #ec4899;
+      --accent-dark: #be185d;
+      --accent-2: #8b5cf6;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --shadow: 0 10px 28px rgba(190, 24, 93, 0.08);
+      --radius: 16px;
     }
-    @keyframes toastSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: linear-gradient(180deg, #fff3f9 0%, var(--bg) 45%, #f8f5ff 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+    }
+
+    .badge.cost {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: #a7f3d0;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.5vw, 32px);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .preset-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #e6c5da;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fffdfd;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--surface-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button.copy-btn {
+      background: #fff;
+      color: var(--accent-dark);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .safety-box {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .sheet-grid { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      border: 1px solid var(--border);
+      background: #fffbfe;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .box h4 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--accent-dark);
+    }
+
+    .box p, .box pre {
+      margin: 0;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+    }
+
+    .tpl-card {
+      border: 1px solid var(--border);
+      background: #fffbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .tpl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tpl-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tpl-body {
+      font-size: 13px;
+      white-space: pre-wrap;
+      margin: 0;
+      color: #362432;
+    }
+
+    pre.code-block {
+      background: #1e1621;
+      color: #fdf2f8;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased selection:bg-pink-200 selection:text-pink-900">
-  <!-- トースト通知エリア -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="badge">MONSHIN & REPLY — 途中開発MVP</span>
+        <span class="badge">Phase 1: 案A（リラクゼーション・マッサージ優先）</span>
+        <span class="badge cost">月管理費 500円以内 設計</span>
+      </div>
+      <h1>MONSHIN & REPLY（モンシン＆リプライ）</h1>
+      <p class="subtitle">
+        問い合わせ返信テンプレと事前ヒアリング・対応メモを整理する、小規模店舗・窓口向けAI受付アシスタントの試作画面だよっ✨
+      </p>
 
-  <!-- ヘッダー（ブランド・ロードマップA->B->C・コストバッジ） -->
-  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
-    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <!-- ブランドロゴ＆タイトル -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 via-rose-500 to-amber-400 text-white shadow-sm">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">MONSHIN &amp; REPLY</h1>
-              <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                管理費500円以内 MVP
-              </span>
-            </div>
-            <p class="text-xs text-slate-500">
-              事前問診・施術メモ整理 ＋ よくある問い合わせ自動返信テンプレ生成（BtoB / 店舗向けプロトタイプ）
-            </p>
-          </div>
+      <div class="preset-bar">
+        <span class="preset-label">業種プリセット：</span>
+        <button type="button" class="preset-btn active" data-preset="massage">1. リラクゼーション・マッサージ</button>
+        <button type="button" class="preset-btn" data-preset="seitai">2. 整体・ボディケア</button>
+        <button type="button" class="preset-btn" data-preset="salon">3. 美容サロン・エステ</button>
+        <button type="button" class="preset-btn" data-preset="desk">4. 小規模窓口・予約受付</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 左：入力エリア -->
+      <section class="card">
+        <h2 class="card-title">
+          <span>① 店舗・顧客メモ入力</span>
+          <button type="button" class="secondary" id="resetSampleBtn">サンプル読込</button>
+        </h2>
+
+        <div class="field">
+          <label for="shopName">店舗・窓口名</label>
+          <input id="shopName" type="text" value="ほぐし処 ゆるり堂" />
         </div>
 
-        <!-- ロードマップインジケーター A -> B -> C -->
-        <nav aria-label="開発ロードマップ" class="flex items-center gap-1.5 overflow-x-auto rounded-2xl bg-slate-100 p-1.5 text-xs">
-          <span class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-pink-600 px-3 py-1.5 font-semibold text-white shadow-sm">
-            <span class="h-2 w-2 rounded-full bg-white"></span>
-            A: マッサージ・サロン（稼働中）
-          </span>
-          <span class="shrink-0 text-slate-400 font-bold">→</span>
-          <span class="inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 font-medium text-slate-600" title="小規模窓口・予約サロン向けFAQ＆ヒアリング">
-            B: 小規模窓口・FAQ（次弾）
-          </span>
-          <span class="shrink-0 text-slate-400 font-bold">→</span>
-          <span class="inline-flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1.5 font-medium text-slate-500" title="コールセンター・受付代行向け一次応答スクリプト">
-            C: 受付・コールセンター（拡張）
-          </span>
-        </nav>
-      </div>
-    </div>
-  </header>
-
-  <!-- メインコンテンツ -->
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-    <!-- アクションバー -->
-    <div class="mb-5 flex flex-col gap-3 rounded-2xl border border-pink-100 bg-gradient-to-r from-pink-50/80 via-white to-amber-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div class="text-xs sm:text-sm text-slate-700">
-        <span class="font-bold text-pink-700">スピード開発モード：</span>
-        店舗ルールとお客様の事前メモを入れるだけで、<strong>施術メモシート</strong>と<strong>4種の自動返信テンプレ</strong>を即時生成します。
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          id="loadSampleBtn"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-pink-200 bg-white px-3.5 py-2 text-xs font-semibold text-pink-700 shadow-xs transition hover:bg-pink-50 active:scale-[0.99]"
-        >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          サンプル読込＆即生成
-        </button>
-        <button
-          type="button"
-          id="clearFormBtn"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
-        >
-          入力クリア
-        </button>
-        <button
-          type="button"
-          id="generateBtn"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-pink-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-pink-700 active:scale-[0.99]"
-        >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          今すぐ生成する
-        </button>
-      </div>
-    </div>
-
-    <!-- 2カラムレイアウト（左：入力パネル / 右：出力パネル） -->
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <!-- 左カラム：店舗＆問診メモ入力パネル -->
-      <section class="space-y-4 lg:col-span-5" aria-label="入力パネル">
-        <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">1. 店舗・サロン基本情報</h2>
-            <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">案A プリセット</span>
-          </div>
-
-          <!-- 店舗・サロン名 -->
-          <div>
-            <label for="storeName" class="mb-1.5 block text-xs font-semibold text-slate-700">
-              店舗・サロン名
-            </label>
-            <input
-              type="text"
-              id="storeName"
-              placeholder="例：ほぐし処 ひだまり / リラクゼーションサロン KOKO"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-pink-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-500/20"
-            />
-          </div>
-
-          <!-- トーンプリセット選択 -->
-          <div>
-            <label class="mb-1.5 block text-xs font-semibold text-slate-700">
-              返信トーンプリセット
-            </label>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3" id="toneGroup">
-              <button
-                type="button"
-                data-tone="polite"
-                class="tone-btn flex flex-col items-start rounded-xl border border-pink-500 bg-pink-50/80 px-3 py-2 text-left transition"
-              >
-                <span class="text-xs font-bold text-pink-700">丁寧・安心感</span>
-                <span class="text-[11px] text-slate-600">整体・ケア重視</span>
-              </button>
-              <button
-                type="button"
-                data-tone="friendly"
-                class="tone-btn flex flex-col items-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-slate-300"
-              >
-                <span class="text-xs font-bold text-slate-800">フレンドリー</span>
-                <span class="text-[11px] text-slate-500">LINE・サロン向け</span>
-              </button>
-              <button
-                type="button"
-                data-tone="concise"
-                class="tone-btn flex flex-col items-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-slate-300"
-              >
-                <span class="text-xs font-bold text-slate-800">簡潔・ビジネス</span>
-                <span class="text-[11px] text-slate-500">要点クリア重視</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- 店舗ルール・FAQ情報 -->
-          <div>
-            <label for="storeRules" class="mb-1.5 block text-xs font-semibold text-slate-700">
-              店舗ルール・よくある質問情報（営業時間・料金/時間・キャンセル・注意事項）
-            </label>
-            <textarea
-              id="storeRules"
-              rows="6"
-              placeholder="例：&#10;・営業時間：10:00〜21:00（最終受付20:00）／不定休&#10;・コース/料金：ボディケア60分 6,600円 / 90分 9,500円（税込）&#10;・キャンセル：前日18時まで無料。当日キャンセル・無断キャンセルはコース料金の50%〜100%&#10;・遅刻：10分以上の遅刻は施術時間短縮または変更の場合あり&#10;・注意事項：妊娠中・発熱・飲酒後・強い痛みや腫れがある場合は施術不可または要相談"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder-slate-400 transition focus:border-pink-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-500/20"
-            ></textarea>
-          </div>
+        <div class="field">
+          <label for="tone">返信トーン</label>
+          <select id="tone">
+            <option value="warm">やわらかい・親しみやすい（サロン/リラク向き）</option>
+            <option value="polite">丁寧・落ち着き重視（整体/窓口向き）</option>
+            <option value="concise">簡潔・スピーディ（チャット/繁忙期向き）</option>
+          </select>
         </div>
 
-        <!-- 事前問診・ヒアリング生メモ -->
-        <div class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 class="text-base font-bold text-slate-900">2. お客様の事前問診・ヒアリング生メモ</h2>
-            <span class="rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">メモ貼付OK</span>
-          </div>
-          <p class="text-xs text-slate-500">
-            予約フォームの回答、LINEのやり取り、施術前の口頭メモなどをそのまま貼り付けてください。
-          </p>
-          <div>
-            <label for="intakeMemo" class="sr-only">事前問診・ヒアリング生メモ</label>
-            <textarea
-              id="intakeMemo"
-              rows="6"
-              placeholder="例：&#10;お名前：佐藤さん（30代・デスクワーク）／希望：60分コース&#10;主訴・目的：肩こりと腰の重だるさ。明日のプレゼン前にスッキリしたい。&#10;力加減：強めが好きだけど、首は優しめ希望。&#10;NG・注意点：右足首を先月捻挫してまだ少し違和感あり。血圧は普段少し低め。着替え希望。&#10;事前質問：駐車場はありますか？少し早めに着いても大丈夫？"
-              class="w-full rounded-xl border border-slate-300 bg-slate-50/50 px-3.5 py-2.5 text-sm leading-relaxed text-slate-900 placeholder-slate-400 transition focus:border-pink-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-500/20"
-            ></textarea>
-          </div>
+        <div class="field">
+          <label for="rules">営業時間・料金・予約/キャンセルルール</label>
+          <textarea id="rules">営業：10:00〜21:00（最終受付20:00）／不定休
+コース：もみほぐし60分 4,980円、足つぼ＋ボディ90分 7,480円
+キャンセル・変更：前日20時まで無料、当日無断キャンセルは施術料の50%を頂戴する場合あり</textarea>
+        </div>
+
+        <div class="field">
+          <label for="customerMemo">事前ヒアリング・問い合わせメモ（自由記述OK）</label>
+          <textarea id="customerMemo">デスクワークで首肩と腰がガチガチ。左肩は少し痛むので強めはNG、全体的には痛気持ちいい強さ希望。妊娠中ではない。60分コースで18:30枠を希望、駐車場の場所も知りたいとのこと。</textarea>
+        </div>
+
+        <div class="field">
+          <label for="afterMemo">接客・施術後の記録メモ（引き継ぎ用）</label>
+          <textarea id="afterMemo">肩甲骨まわりと腰を中心にほぐし、左肩は軽めの圧で対応。水分補給を案内し、次回は2〜3週間後のメンテナンスを提案予定。</textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="primary" id="generateBtn">今すぐ整理＆テンプレ生成</button>
+          <button type="button" class="secondary" id="clearBtn">入力クリア</button>
         </div>
       </section>
 
-      <!-- 右カラム：出力パネル（3タブ） -->
-      <section class="lg:col-span-7" aria-label="生成結果パネル">
-        <div class="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
-          <!-- タブヘッダー -->
-          <div class="border-b border-slate-200 bg-slate-50/70 px-4 pt-3">
-            <div class="flex gap-1.5 overflow-x-auto" role="tablist" aria-label="出力タブ">
-              <button
-                type="button"
-                role="tab"
-                id="tabBtnSheet"
-                aria-selected="true"
-                data-tab="sheet"
-                class="tab-btn shrink-0 rounded-t-xl border-x border-t border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-pink-700 sm:text-sm"
-              >
-                事前問診・施術メモシート
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="tabBtnReply"
-                aria-selected="false"
-                data-tab="reply"
-                class="tab-btn shrink-0 rounded-t-xl border border-transparent px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 sm:text-sm"
-              >
-                よくある問い合わせ自動返信テンプレ
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="tabBtnPrompt"
-                aria-selected="false"
-                data-tab="prompt"
-                class="tab-btn shrink-0 rounded-t-xl border border-transparent px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 sm:text-sm"
-              >
-                AIプロンプト＆設計メモ
-              </button>
+      <!-- 右：出力エリア -->
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="sheet">事前問診・対応シート</button>
+          <button type="button" class="tab-btn" data-tab="replies">返信テンプレ（6種）</button>
+          <button type="button" class="tab-btn" data-tab="prompt">AIプロンプト出力</button>
+        </div>
+
+        <!-- タブ1：シート -->
+        <div class="tab-panel active" id="tab-sheet">
+          <div class="safety-box">
+            ⚠️ 医療診断や施術可否の自動判定は行いません。健康・体調に関する情報は必ずスタッフが最終確認してください。
+          </div>
+
+          <div class="sheet-grid">
+            <div class="box">
+              <h4>主訴・希望ゴール</h4>
+              <p id="outGoal">-</p>
+            </div>
+            <div class="box">
+              <h4>強さ・重点部位</h4>
+              <p id="outFocus">-</p>
+            </div>
+            <div class="box">
+              <h4>NG・注意点（要確認）</h4>
+              <p id="outNg">-</p>
+            </div>
+            <div class="box">
+              <h4>施術・対応後メモ</h4>
+              <p id="outAfter">-</p>
             </div>
           </div>
 
-          <!-- タブ1：事前問診・施術メモシート -->
-          <div id="tabPanelSheet" class="tab-panel p-5 space-y-4">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 class="text-base font-bold text-slate-900">事前問診・施術メモシート</h3>
-                <p class="text-xs text-slate-500">施術スタッフが来店前・施術前にパッと確認できる整理シートです。</p>
-              </div>
-              <button
-                type="button"
-                id="copySheetBtn"
-                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 active:scale-[0.99]"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                シートをコピー
-              </button>
+          <div class="box" style="margin-bottom: 12px;">
+            <div class="tpl-head">
+              <span class="tpl-title">スタッフ共有用まとめテキスト</span>
+              <button type="button" class="copy-btn" data-copy-target="outSheetFull">コピー</button>
             </div>
-
-            <!-- 構造化カードグリッド -->
-            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              <!-- 主訴・本日のゴール -->
-              <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
-                <div class="mb-1.5 flex items-center gap-2">
-                  <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-pink-100 text-xs font-bold text-pink-700">1</span>
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">主訴・本日のゴール</h4>
-                </div>
-                <p id="sheetChiefGoal" class="text-sm leading-relaxed text-slate-800 whitespace-pre-line"></p>
-              </div>
-
-              <!-- 強さ・重点部位 -->
-              <div class="rounded-2xl border border-slate-200 bg-slate-50/50 p-4">
-                <div class="mb-1.5 flex items-center gap-2">
-                  <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-sky-100 text-xs font-bold text-sky-700">2</span>
-                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">強さ・重点部位</h4>
-                </div>
-                <p id="sheetPressureFocus" class="text-sm leading-relaxed text-slate-800 whitespace-pre-line"></p>
-              </div>
-            </div>
-
-            <!-- NG・注意点（強調表示） -->
-            <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/70 p-4">
-              <div class="mb-1.5 flex items-center gap-2">
-                <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-rose-600 text-xs font-bold text-white">!</span>
-                <h4 class="text-xs font-bold tracking-wide text-rose-800 sm:text-sm">NG・注意点（禁忌・ケガ・体調・要確認事項）</h4>
-              </div>
-              <p id="sheetNgCaution" class="text-sm font-medium leading-relaxed text-rose-950 whitespace-pre-line"></p>
-            </div>
-
-            <!-- 来店前・施術後メモ -->
-            <div class="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4">
-              <div class="mb-1.5 flex items-center gap-2">
-                <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-amber-100 text-xs font-bold text-amber-800">3</span>
-                <h4 class="text-xs font-bold tracking-wide text-amber-900 sm:text-sm">来店前・施術後メモ（案内事項・アフターケア・次回提案）</h4>
-              </div>
-              <p id="sheetPrePostMemo" class="text-sm leading-relaxed text-slate-800 whitespace-pre-line"></p>
-            </div>
-
-            <!-- テキスト版プレビュー（そのままコピー・記録用） -->
-            <div class="rounded-2xl border border-slate-200 bg-slate-900 p-4 text-slate-100">
-              <div class="mb-2 flex items-center justify-between text-[11px] text-slate-400">
-                <span>カルテ・メモ記録用テキスト</span>
-                <span id="sheetMetaBadge">店舗名未設定</span>
-              </div>
-              <pre id="sheetPlainText" class="overflow-x-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-200"></pre>
-            </div>
+            <pre id="outSheetFull">-</pre>
           </div>
+        </div>
 
-          <!-- タブ2：よくある問い合わせ自動返信テンプレ（4種） -->
-          <div id="tabPanelReply" class="tab-panel hidden p-5 space-y-4">
-            <div>
-              <h3 class="text-base font-bold text-slate-900">よくある問い合わせ自動返信テンプレ（4種）</h3>
-              <p class="text-xs text-slate-500">
-                選択中のトーン（<span id="currentToneLabel" class="font-semibold text-pink-700">丁寧・安心感</span>）と店舗ルールを反映したコピペ用文面です。
-              </p>
-            </div>
+        <!-- タブ2：返信テンプレ -->
+        <div class="tab-panel" id="tab-replies">
+          <div id="repliesList"></div>
+        </div>
 
-            <div class="space-y-4" id="replyTemplatesContainer">
-              <!-- 1. 予約確定・来店案内 -->
-              <article class="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h4 class="text-sm font-bold text-slate-900">① 予約確定・来店案内</h4>
-                  <button
-                    type="button"
-                    data-copy-target="tplBooking"
-                    class="copy-tpl-btn inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-pink-50 hover:border-pink-300 hover:text-pink-700"
-                  >
-                    コピー
-                  </button>
-                </div>
-                <pre id="tplBooking" class="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-white p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-slate-800"></pre>
-              </article>
-
-              <!-- 2. 料金・コース・時間案内 -->
-              <article class="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h4 class="text-sm font-bold text-slate-900">② 料金・コース・時間案内</h4>
-                  <button
-                    type="button"
-                    data-copy-target="tplPricing"
-                    class="copy-tpl-btn inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-pink-50 hover:border-pink-300 hover:text-pink-700"
-                  >
-                    コピー
-                  </button>
-                </div>
-                <pre id="tplPricing" class="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-white p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-slate-800"></pre>
-              </article>
-
-              <!-- 3. キャンセル・変更・遅刻連絡 -->
-              <article class="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h4 class="text-sm font-bold text-slate-900">③ キャンセル・変更・遅刻連絡</h4>
-                  <button
-                    type="button"
-                    data-copy-target="tplCancel"
-                    class="copy-tpl-btn inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-pink-50 hover:border-pink-300 hover:text-pink-700"
-                  >
-                    コピー
-                  </button>
-                </div>
-                <pre id="tplCancel" class="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-white p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-slate-800"></pre>
-              </article>
-
-              <!-- 4. 注意事項・体調・禁忌確認 -->
-              <article class="rounded-2xl border border-slate-200 bg-slate-50/40 p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h4 class="text-sm font-bold text-slate-900">④ 注意事項・体調・禁忌確認</h4>
-                  <button
-                    type="button"
-                    data-copy-target="tplCaution"
-                    class="copy-tpl-btn inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-pink-50 hover:border-pink-300 hover:text-pink-700"
-                  >
-                    コピー
-                  </button>
-                </div>
-                <pre id="tplCaution" class="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-white p-3.5 font-sans text-xs sm:text-sm leading-relaxed text-slate-800"></pre>
-              </article>
-            </div>
+        <!-- タブ3：AIプロンプト -->
+        <div class="tab-panel" id="tab-prompt">
+          <div class="tpl-head" style="margin-bottom: 8px;">
+            <span class="tpl-title">外部AI（ChatGPT / Gemini等）へ貼り付け用プロンプト</span>
+            <button type="button" class="copy-btn" data-copy-target="outPrompt">プロンプトをコピー</button>
           </div>
-
-          <!-- タブ3：AIプロンプト＆設計メモ -->
-          <div id="tabPanelPrompt" class="tab-panel hidden p-5 space-y-4">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 class="text-base font-bold text-slate-900">AIプロンプト＆設計メモ</h3>
-                <p class="text-xs text-slate-500">外部LLMや自動化ツールにそのまま貼り付けて高度な文面生成へ繋げるプロンプトです。</p>
-              </div>
-              <button
-                type="button"
-                id="copyPromptBtn"
-                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-pink-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-pink-700 active:scale-[0.99]"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                プロンプトをコピー
-              </button>
-            </div>
-
-            <pre id="generatedPromptBox" class="max-h-80 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-slate-200 bg-slate-900 p-4 font-sans text-xs leading-relaxed text-emerald-200"></pre>
-
-            <!-- 開発・コスト・拡張メモ（A -> B -> C） -->
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
-                <h4 class="text-xs font-bold text-slate-900">管理費500円以内キープ設計</h4>
-                <p class="text-xs leading-relaxed text-slate-600">
-                  フロントは静的ホスティング（無料枠）で公開し、まずはルール＋テンプレ生成で即時提供。本格LLM連携時も利用回数制限やキャッシュで低コスト運用を徹底します。
-                </p>
-              </div>
-              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-1.5">
-                <h4 class="text-xs font-bold text-slate-900">次フェーズ拡張メモ（A → B → C）</h4>
-                <p class="text-xs leading-relaxed text-slate-600">
-                  今回の「問診整理シート＋4種返信テンプレ」の共通構造をベースに、<strong>案B（小規模窓口FAQ）</strong>、<strong>案C（受付・コールセンター一次応答＆引継ぎシート）</strong>へ業種プリセットを追加していきます。
-                </p>
-              </div>
-            </div>
-          </div>
+          <pre class="code-block" id="outPrompt">-</pre>
         </div>
       </section>
     </div>
-  </main>
+  </div>
+
+  <div class="toast" id="toast">コピーしたよっ✨</div>
 
   <script>
-    /**
-     * MONSHIN & REPLY — 案A プロトタイプ生成エンジン
-     * 入力された店舗ルールと事前問診/ヒアリングメモから、
-     * 1. 事前問診・施術メモシート
-     * 2. よくある問い合わせ自動返信テンプレ（4種）
-     * 3. 外部LLM投入用プロンプト
-     * をブラウザ上で即座に生成・コピーするためのスクリプト。
-     */
-
-    // サンプルデータ（ワンクリック検証用）
-    const SAMPLE_DATA = {
-      storeName: 'ほぐし＆ボディケアサロン ひだまり',
-      tone: 'polite',
-      storeRules: [
-        '・営業時間：10:00〜21:00（最終受付 20:00）／定休日：毎週水曜',
-        '・コース/料金：もみほぐし60分 6,600円／90分 9,500円／ヘッド＆フット追加 +2,200円（税込）',
-        '・キャンセル/遅刻：前日19:00までのご連絡で変更・キャンセル無料。当日キャンセルは50%、無断キャンセルは100%頂戴します。10分以上の遅刻は施術時間を短縮する場合があります。',
-        '・注意事項：妊娠中・発熱時・飲酒後・強い痛みや腫れ・感染症の疑いがある場合は安全のため施術をお控えいただくか、医師の許可確認をお願いしています。'
-      ].join('\n'),
-      intakeMemo: [
-        'お客様：高橋様（30代女性）／ご希望コース：もみほぐし60分',
-        '主訴・目的：PC作業による肩甲骨〜首のコリと、夕方の腰の重だるさ。今週の繁忙期を乗り切るためにスッキリさせたい。',
-        '力加減・重点部位：全体的にはやや強めが好きですが、首すじは優しめ希望。肩甲骨まわりと腰を重点的にお願いしたいです。',
-        'NG・注意点：左足首を2週間前に軽く捻挫しており、強く押したり急に曲げたりするのはNG。着替え（Sサイズ希望）あり。',
-        '事前質問：店舗前の駐車場は使えますか？予約時間の5分前くらいに着いても大丈夫でしょうか？'
-      ].join('\n')
-    };
-
-    // トーン設定辞書
-    const TONE_CONFIG = {
-      polite: {
-        label: '丁寧・安心感',
-        greeting: (name) => `${name ? name + '様' : 'お客様'}、お問い合わせありがとうございます。`,
-        closing: (store) => `ご不明な点がございましたら、いつでもお気軽にご連絡ください。${store || '当店'}にてお待ちしております。`,
-        signoff: (store) => store || '担当スタッフ'
+    const PRESETS = {
+      massage: {
+        shopName: "ほぐし処 ゆるり堂",
+        rules: "営業：10:00〜21:00（最終受付20:00）／不定休\nコース：もみほぐし60分 4,980円、足つぼ＋ボディ90分 7,480円\nキャンセル・変更：前日20時まで無料、当日キャンセルはご相談ください",
+        customerMemo: "デスクワークで首肩と腰がガチガチ。左肩は少し痛むので強めはNG、全体的には痛気持ちいい強さ希望。60分コースで18:30枠を希望、駐車場の場所も知りたいとのこと。",
+        afterMemo: "肩甲骨まわりと腰を中心にほぐし、左肩は軽めの圧で対応。水分補給を案内し、次回は2〜3週間後のメンテナンスを提案予定。"
       },
-      friendly: {
-        label: 'フレンドリー',
-        greeting: (name) => `${name ? name + 'さん' : 'こんにちは'}！ご連絡ありがとうございます😊`,
-        closing: (store) => `気になることがあればいつでも気軽にメッセージくださいね！${store || 'お店'}でお会いできるのを楽しみにしています✨`,
-        signoff: (store) => store || 'スタッフ一同'
+      seitai: {
+        shopName: "からだ調整ラボ みなと",
+        rules: "営業：9:30〜20:00（最終受付19:00）／水曜定休\n初回カウンセリング＋施術（約60分）：6,600円\n予約変更・キャンセル：前日までにご連絡をお願いします",
+        customerMemo: "産後の骨盤の違和感と腰痛がある。ボキボキ鳴らす強い矯正は不安。初回で11:00希望、ベビーカーで伺えるか確認したい。",
+        afterMemo: "骨盤まわりの緊張を確認し、やさしい圧で調整。日常の座り方アドバイスを実施し、来週の経過確認をご案内。"
       },
-      concise: {
-        label: '簡潔・ビジネス',
-        greeting: (name) => `${name ? name + '様' : 'お客様'}、ご連絡ありがとうございます。該当の案内をお送りします。`,
-        closing: (store) => `ご確認のほどよろしくお願いいたします。${store || '受付窓口'}`,
-        signoff: (store) => store || '窓口担当'
+      salon: {
+        shopName: "フェイシャル＆ケア salon mimi",
+        rules: "営業：10:00〜20:00／月曜定休\n毛穴ケア＋保湿コース：7,700円\n遅刻・キャンセル：10分以上遅れる場合はメニュー短縮の可能性あり",
+        customerMemo: "乾燥と肌荒れが気になる。敏感肌なので強いピーリングは避けたい。14:00希望、当日はメイクありで来店予定。",
+        afterMemo: "低刺激の保湿ケア中心で実施。当日のクレンジング・入浴の注意点をお伝えし、次回ケア時期を共有。"
+      },
+      desk: {
+        shopName: "暮らしサポート窓口 センター",
+        rules: "受付時間：平日 9:00〜18:00（土日祝休）\n折り返し目安：当日中〜翌営業日午前中\n必要事項：お名前、ご連絡先、ご希望日時、ご相談概要",
+        customerMemo: "利用プランの違いと申し込み手順について知りたい。明日の午後なら電話折り返しが可能。資料送付の希望あり。",
+        afterMemo: "基本プランの概要と申込フローを案内済み。担当者へ折り返し希望時間帯（明日13時〜17時）を引き継ぎ。"
       }
     };
 
-    // アプリ状態
-    const state = {
-      tone: 'polite',
-      activeTab: 'sheet'
-    };
+    const $ = (id) => document.getElementById(id);
 
-    // DOM要素参照
-    const els = {
-      storeName: document.getElementById('storeName'),
-      storeRules: document.getElementById('storeRules'),
-      intakeMemo: document.getElementById('intakeMemo'),
-      toneBtns: document.querySelectorAll('.tone-btn'),
-      tabBtns: document.querySelectorAll('.tab-btn'),
-      tabPanelSheet: document.getElementById('tabPanelSheet'),
-      tabPanelReply: document.getElementById('tabPanelReply'),
-      tabPanelPrompt: document.getElementById('tabPanelPrompt'),
-      loadSampleBtn: document.getElementById('loadSampleBtn'),
-      clearFormBtn: document.getElementById('clearFormBtn'),
-      generateBtn: document.getElementById('generateBtn'),
-      copySheetBtn: document.getElementById('copySheetBtn'),
-      copyPromptBtn: document.getElementById('copyPromptBtn'),
-      sheetChiefGoal: document.getElementById('sheetChiefGoal'),
-      sheetPressureFocus: document.getElementById('sheetPressureFocus'),
-      sheetNgCaution: document.getElementById('sheetNgCaution'),
-      sheetPrePostMemo: document.getElementById('sheetPrePostMemo'),
-      sheetPlainText: document.getElementById('sheetPlainText'),
-      sheetMetaBadge: document.getElementById('sheetMetaBadge'),
-      currentToneLabel: document.getElementById('currentToneLabel'),
-      tplBooking: document.getElementById('tplBooking'),
-      tplPricing: document.getElementById('tplPricing'),
-      tplCancel: document.getElementById('tplCancel'),
-      tplCaution: document.getElementById('tplCaution'),
-      generatedPromptBox: document.getElementById('generatedPromptBox'),
-      toastContainer: document.getElementById('toastContainer')
-    };
-
-    /**
-     * トースト通知を表示する（alertの代替）
-     */
-    function showToast(message, type = 'success') {
-      try {
-        const toast = document.createElement('div');
-        const bgClass = type === 'success' ? 'bg-slate-900 text-white' : 'bg-rose-700 text-white';
-        toast.className = `toast-enter pointer-events-auto flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg ${bgClass}`;
-        toast.textContent = message;
-        els.toastContainer.appendChild(toast);
-
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transition = 'opacity 0.2s ease';
-          setTimeout(() => toast.remove(), 220);
-        }, 2200);
-      } catch (err) {
-        console.error('Toast error:', err);
-      }
+    function showToast(msg = "コピーしたよっ✨") {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
     }
 
-    /**
-     * クリップボードへテキストをコピーする（iFrame互換フォールバック付き）
-     */
-    function copyTextToClipboard(text, successMsg = 'コピーしました！') {
-      if (!text || !text.trim()) {
-        showToast('コピーする内容がありません', 'error');
-        return;
-      }
-
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.left = '-9999px';
-        document.body.appendChild(textarea);
-        textarea.select();
-        const successful = document.execCommand('copy');
-        document.body.removeChild(textarea);
-
-        if (successful) {
-          showToast(successMsg);
-          return;
-        }
-      } catch (e) {
-        // フォールバックへ進む
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text)
-          .then(() => showToast(successMsg))
-          .catch(() => showToast('コピーに失敗しました。手動で選択してコピーしてください。', 'error'));
-      } else {
-        showToast('コピーに失敗しました。手動で選択してコピーしてください。', 'error');
-      }
-    }
-
-    /**
-     * テキストを行単位で分割し、特定キーワードに一致する行を抽出するヘルパー
-     */
-    function extractMatchingLines(rawText, keywords) {
-      const lines = rawText
-        .split(/\r?\n/)
-        .map((line) => line.trim())
+    function extractLines(text, keywords, fallback) {
+      const parts = text
+        .split(/[。\n、]+/)
+        .map((s) => s.trim())
         .filter(Boolean);
-
-      return lines.filter((line) => keywords.some((kw) => line.toLowerCase().includes(kw.toLowerCase())));
+      const matched = parts.filter((p) => keywords.some((k) => p.includes(k)));
+      return matched.length ? matched.join("／") : fallback;
     }
 
-    /**
-     * 問診メモからお客様名（あれば）を軽く抽出する
-     */
-    function extractClientName(memoText) {
-      const match = memoText.match(/(?:お名前|お客様|氏名)\s*[:：]\s*([^\s/／（(]+)/);
-      return match ? match[1].trim() : '';
-    }
-
-    /**
-     * 1. 事前問診・施術メモシートのデータを生成する
-     */
-    function buildIntakeSheet(storeName, storeRules, intakeMemo) {
-      const cleanMemo = intakeMemo.trim();
-      const clientName = extractClientName(cleanMemo);
-
-      if (!cleanMemo) {
-        return {
-          clientName: '',
-          chiefGoal: '事前問診メモが未入力です。左側の「お客様の事前問診・ヒアリング生メモ」を入力するか、「サンプル読込＆即生成」をお試しください。',
-          pressureFocus: '—（強さ希望・重点ケア部位がここに整理されます）',
-          ngCaution: '—（捻挫・妊娠・体調不良・NG部位などの重要注意点がここに表示されます）',
-          prePostMemo: '—（着替え希望・事前質問・施術後ケアのメモがここに整理されます）',
-          plainText: `【事前問診・施術メモシート】${storeName ? ' / ' + storeName : ''}\n※問診メモを入力すると整理されたシートが出力されます。`
-        };
-      }
-
-      // キーワードベースでメモを分類
-      const goalLines = extractMatchingLines(cleanMemo, ['主訴', '目的', 'コリ', '凝り', '痛み', '疲れ', 'だるさ', 'スッキリ', 'コース', '希望']);
-      const pressureLines = extractMatchingLines(cleanMemo, ['力加減', '強さ', '圧', '重点', '部位', '肩', '腰', '首', '背中', '足', 'フット', 'ヘッド']);
-      const ngLines = extractMatchingLines(cleanMemo, ['NG', '注意', '捻挫', 'ケガ', '怪我', '妊娠', '血圧', '薬', 'アレルギー', '痛', '腫れ', '禁忌', 'NG箇所']);
-      const prePostLines = extractMatchingLines(cleanMemo, ['着替え', '事前質問', '質問', '駐車場', '到着', '時間', 'ケア', '次回', '予約']);
-
-      const chiefGoal = goalLines.length > 0
-        ? goalLines.join('\n')
-        : `問診内容より確認：\n${cleanMemo.split(/\r?\n/).slice(0, 2).join('\n')}`;
-
-      const pressureFocus = pressureLines.length > 0
-        ? pressureLines.join('\n')
-        : 'ご来店時に力加減（弱め/普通/強め）と重点部位を最終確認してください。';
-
-      const ngCaution = ngLines.length > 0
-        ? ngLines.join('\n')
-        : '特記事項の記載なし（※施術開始前に、体調不良・ケガ・妊娠等の変化がないか必ず口頭確認してください）。';
-
-      const extraNotes = [];
-      if (prePostLines.length > 0) {
-        extraNotes.push(prePostLines.join('\n'));
-      }
-      if (storeRules.trim()) {
-        const policyLines = extractMatchingLines(storeRules, ['キャンセル', '遅刻', '注意', '最終受付']);
-        if (policyLines.length > 0) {
-          extraNotes.push(`【店舗ルール確認】\n${policyLines.join('\n')}`);
-        }
-      }
-      const prePostMemo = extraNotes.length > 0
-        ? extraNotes.join('\n\n')
-        : '施術後は水分補給をご案内し、当日の運動・入浴・飲酒の目安をお伝えください。';
-
-      const headerTitle = `【事前問診・施術メモシート】${storeName ? ' - ' + storeName : ''}${clientName ? '（' + clientName + '）' : ''}`;
-      const plainText = [
-        headerTitle,
-        '----------------------------------------',
-        '■ 主訴・本日のゴール',
-        chiefGoal,
-        '',
-        '■ 強さ・重点部位',
-        pressureFocus,
-        '',
-        '■ NG・注意点（要確認）',
-        ngCaution,
-        '',
-        '■ 来店前・施術後メモ',
-        prePostMemo
-      ].join('\n');
-
-      return {
-        clientName,
-        chiefGoal,
-        pressureFocus,
-        ngCaution,
-        prePostMemo,
-        plainText
-      };
-    }
-
-    /**
-     * 2. よくある問い合わせ自動返信テンプレ（4種）を生成する
-     */
-    function buildReplyTemplates(storeName, storeRules, intakeMemo, toneKey) {
-      const tone = TONE_CONFIG[toneKey] || TONE_CONFIG.polite;
-      const clientName = extractClientName(intakeMemo);
-      const displayStore = storeName.trim() || '当店';
-      const cleanRules = storeRules.trim();
-
-      // 店舗ルールから該当行を抽出（なければ汎用文言にフォールバック）
-      const hoursPricingLines = extractMatchingLines(cleanRules, ['営業', '時間', 'コース', '料金', '円', '定休', '受付']);
-      const cancelLines = extractMatchingLines(cleanRules, ['キャンセル', '遅刻', '変更']);
-      const cautionLines = extractMatchingLines(cleanRules, ['注意', '妊娠', '発熱', '飲酒', '痛み', '腫れ', '禁忌']);
-
-      const hoursPricingBlock = hoursPricingLines.length > 0
-        ? hoursPricingLines.join('\n')
-        : '・営業時間 / コース・料金：詳細はご予約ページまたはお尋ねください。';
-
-      const cancelBlock = cancelLines.length > 0
-        ? cancelLines.join('\n')
-        : '・日時の変更やキャンセルをご希望の際は、お早めにご連絡をお願いいたします。';
-
-      const cautionBlock = cautionLines.length > 0
-        ? cautionLines.join('\n')
-        : '・体調不良や妊娠中、通院中・ケガがある場合は、安全のため事前にご相談ください。';
-
-      // ① 予約確定・来店案内
-      const booking = [
-        tone.greeting(clientName),
-        `ご予約内容を確認いたしました。${displayStore}へのご来店を心よりお待ちしております。`,
-        '',
-        '【ご来店前のご案内】',
-        '・当日は予約時間の5〜10分ほど前を目安にお越しください。',
-        '・お着替えやご希望の力加減・重点部位がございましたら、当日スタッフへお気軽にお知らせください。',
-        cancelLines.length > 0 ? `\n【変更・キャンセルについて】\n${cancelBlock}` : '',
-        '',
-        tone.closing(displayStore)
-      ].filter((line) => line !== '').join('\n');
-
-      // ② 料金・コース・時間案内
-      const pricing = [
-        tone.greeting(clientName),
-        `${displayStore}の営業時間・コース・料金のご案内です。`,
-        '',
-        '【営業時間・コース案内】',
-        hoursPricingBlock,
-        '',
-        'お身体の状態やお悩みに合わせて最適なコースをご提案いたします。ご希望の時間帯や部位があればお知らせください。',
-        '',
-        tone.closing(displayStore)
-      ].join('\n');
-
-      // ③ キャンセル・変更・遅刻連絡
-      const cancel = [
-        tone.greeting(clientName),
-        'ご予約の変更・キャンセル・ご到着時間に関するご連絡ありがとうございます。',
-        '',
-        '【キャンセル・遅刻ポリシー】',
-        cancelBlock,
-        '',
-        '別日でのご案内や施術時間の調整についても柔軟にご相談を承っております。ご希望の日時候補がございましたらお知らせください。',
-        '',
-        tone.closing(displayStore)
-      ].join('\n');
-
-      // ④ 注意事項・体調・禁忌確認
-      const caution = [
-        tone.greeting(clientName),
-        '安全に施術を受けていただくためのご確認事項をご案内いたします。',
-        '',
-        '【施術前のご確認・注意事項】',
-        cautionBlock,
-        '',
-        '現在、強い痛み・腫れ・発熱・体調の変化や、通院・服薬中の内容がある場合は、無理をなさらず事前に状態を教えていただけますと幸いです。',
-        '',
-        tone.closing(displayStore)
-      ].join('\n');
-
-      return { booking, pricing, cancel, caution };
-    }
-
-    /**
-     * 3. 外部LLM投入用プロンプトを生成する
-     */
-    function buildAiPrompt(storeName, storeRules, intakeMemo, toneKey) {
-      const toneLabel = (TONE_CONFIG[toneKey] && TONE_CONFIG[toneKey].label) || '丁寧・安心感';
-      return [
-        'あなたはマッサージ・整体・リラクゼーションサロン運営を支援する優秀なアシスタントです。',
-        '以下の「店舗ルール」と「お客様ヒアリングメモ」をもとに、現場でそのまま使える出力を作成してください。',
-        '',
-        '【指定トーン】',
-        toneLabel,
-        '',
-        '【店舗名】',
-        storeName.trim() || '（未入力）',
-        '',
-        '【店舗ルール・FAQ情報】',
-        storeRules.trim() || '（未入力）',
-        '',
-        '【お客様の事前問診・ヒアリング生メモ】',
-        intakeMemo.trim() || '（未入力）',
-        '',
-        '【出力してほしい項目】',
-        '1. 事前問診・施術メモシート（主訴・本日のゴール / 強さ・重点部位 / NG・注意点 / 来店前・施術後メモ）',
-        '2. よくある問い合わせ自動返信テンプレ（①予約確定・来店案内 / ②料金・コース・時間案内 / ③キャンセル・変更・遅刻連絡 / ④注意事項・体調・禁忌確認）'
-      ].join('\n');
-    }
-
-    /**
-     * 全出力を描画更新するメイン関数
-     */
     function renderAll() {
-      try {
-        const storeName = els.storeName.value;
-        const storeRules = els.storeRules.value;
-        const intakeMemo = els.intakeMemo.value;
+      const shop = $("shopName").value.trim() || "当店";
+      const tone = $("tone").value;
+      const rules = $("rules").value.trim();
+      const memo = $("customerMemo").value.trim();
+      const after = $("afterMemo").value.trim();
 
-        // 1. 事前問診・施術メモシート
-        const sheet = buildIntakeSheet(storeName, storeRules, intakeMemo);
-        els.sheetChiefGoal.textContent = sheet.chiefGoal;
-        els.sheetPressureFocus.textContent = sheet.pressureFocus;
-        els.sheetNgCaution.textContent = sheet.ngCaution;
-        els.sheetPrePostMemo.textContent = sheet.prePostMemo;
-        els.sheetPlainText.textContent = sheet.plainText;
-        els.sheetMetaBadge.textContent = [
-          storeName.trim() || '店舗名未設定',
-          sheet.clientName ? `担当メモ：${sheet.clientName}` : null
-        ].filter(Boolean).join(' ／ ');
+      const goal = extractLines(memo, ["希望", "したい", "知りたい", "気になる", "違和感", "プラン", "コース", "枠", "時"], memo || "未入力");
+      const focus = extractLines(memo, ["首", "肩", "腰", "背中", "足", "骨盤", "肌", "強さ", "圧", "分"], "受付メモを確認してください");
+      const ng = extractLines(memo, ["NG", "痛む", "不安", "妊娠", "敏感", "避け", "遅刻", "キャンセル", "注意"], "特記事項なし（スタッフ確認前提）");
 
-        // 2. よくある問い合わせ自動返信テンプレ（4種）
-        const toneObj = TONE_CONFIG[state.tone] || TONE_CONFIG.polite;
-        els.currentToneLabel.textContent = toneObj.label;
-        const replies = buildReplyTemplates(storeName, storeRules, intakeMemo, state.tone);
-        els.tplBooking.textContent = replies.booking;
-        els.tplPricing.textContent = replies.pricing;
-        els.tplCancel.textContent = replies.cancel;
-        els.tplCaution.textContent = replies.caution;
+      $("outGoal").textContent = goal;
+      $("outFocus").textContent = focus;
+      $("outNg").textContent = ng;
+      $("outAfter").textContent = after || "未入力";
 
-        // 3. AIプロンプト
-        els.generatedPromptBox.textContent = buildAiPrompt(storeName, storeRules, intakeMemo, state.tone);
-      } catch (err) {
-        console.error('Render error:', err);
-        showToast('生成処理中にエラーが発生しました', 'error');
-      }
-    }
+      const sheetFull = [
+        `【${shop}】事前問診・対応シート`,
+        `※最終判断・施術可否の確認は必ずスタッフが行ってください。`,
+        `- 主訴・希望：${goal}`,
+        `- 重点・希望度合：${focus}`,
+        `- NG・注意点：${ng}`,
+        `- 対応・施術後メモ：${after || "未入力"}`
+      ].join("\n");
+      $("outSheetFull").textContent = sheetFull;
 
-    /**
-     * トーンボタンのアクティブ状態を更新
-     */
-    function setTone(toneKey) {
-      state.tone = toneKey;
-      els.toneBtns.forEach((btn) => {
-        const isActive = btn.dataset.tone === toneKey;
-        if (isActive) {
-          btn.className = 'tone-btn flex flex-col items-start rounded-xl border border-pink-500 bg-pink-50/80 px-3 py-2 text-left transition';
-          btn.querySelector('span:first-child').className = 'text-xs font-bold text-pink-700';
-        } else {
-          btn.className = 'tone-btn flex flex-col items-start rounded-xl border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-slate-300';
-          btn.querySelector('span:first-child').className = 'text-xs font-bold text-slate-800';
+      const greeting =
+        tone === "polite"
+          ? `${shop}でございます。お問い合わせいただき誠にありがとうございます。`
+          : tone === "concise"
+          ? `${shop}です。ご連絡ありがとうございます。`
+          : `${shop}です！ご連絡ありがとうございます〜✨`;
+
+      const closing =
+        tone === "polite"
+          ? "ご不明な点がございましたら、いつでもお気軽にお知らせください。"
+          : tone === "concise"
+          ? "ご確認のほどよろしくお願いいたします。"
+          : "気になることがあれば、いつでも気軽にメッセージくださいねっ！";
+
+      const templates = [
+        {
+          title: "1. 予約確定・ご来店案内",
+          body: `${greeting}\nご予約内容を確認いたしました。当日は気をつけてお越しくださいませ。\n\n【ご案内・ルール】\n${rules || "詳細は別途ご案内いたします。"}\n\n${closing}`
+        },
+        {
+          title: "2. 料金・コース・時間案内",
+          body: `${greeting}\nメニュー・営業時間のご案内をお送りします。\n\n${rules || "コース内容はお気軽にお問い合わせください。"}\n\nご希望の日時や気になる点があればお聞かせください。\n${closing}`
+        },
+        {
+          title: "3. キャンセル・変更・遅刻連絡",
+          body: `${greeting}\n日程変更・キャンセルのご連絡ありがとうございます。\n\n【変更・キャンセル規定】\n${rules || "規定に沿ってご案内いたします。"}\n\n別日でのご希望がございましたら、候補日時をお知らせください。\n${closing}`
+        },
+        {
+          title: "4. 体調・NG/注意事項の確認",
+          body: `${greeting}\n安心してご利用いただくため、事前に体調やご希望をお伺いしております。\n\n・現在気になっている箇所やご希望の強さ／進め方\n・避けたい施術や注意点、体調面で気になること\n\n※状態によっては当日スタッフと相談の上で調整となる場合がございます。\n${closing}`
+        },
+        {
+          title: "5. 初回ご来店前の流れ案内",
+          body: `${greeting}\nはじめてのご利用ありがとうございます！当日はまず現在の状態やご希望を簡単にお伺いしてから進めてまいります。\n\n${rules || ""}\n\n${closing}`
+        },
+        {
+          title: "6. 対応・施術後フォロー＆次回案内",
+          body: `${greeting}\n本日はご来店・ご相談ありがとうございました！\n\n【本日の振り返り】\n${after || "本日の内容をご確認いただき、無理のないようお過ごしください。"}\n\n${closing}`
         }
+      ];
+
+      const listEl = $("repliesList");
+      listEl.innerHTML = "";
+      templates.forEach((tpl, idx) => {
+        const div = document.createElement("div");
+        div.className = "tpl-card";
+        const id = `tpl-body-${idx}`;
+        div.innerHTML = `
+          <div class="tpl-head">
+            <span class="tpl-title">${tpl.title}</span>
+            <button type="button" class="copy-btn" data-copy-target="${id}">コピー</button>
+          </div>
+          <pre class="tpl-body" id="${id}">${tpl.body}</pre>
+        `;
+        listEl.appendChild(div);
       });
-      renderAll();
+
+      const promptText = [
+        "あなたは小規模店舗・窓口向けの受付＆ヒアリング整理アシスタントです。",
+        "医療診断や施術可否の自動断定はせず、必ずスタッフが最終確認する前提で出力してください。",
+        "",
+        `【店舗・窓口名】${shop}`,
+        `【返信トーン】${$("tone").selectedOptions[0].text}`,
+        `【ルール・案内情報】\n${rules}`,
+        `【事前ヒアリング・問い合わせメモ】\n${memo}`,
+        `【対応・施術後メモ】\n${after}`,
+        "",
+        "【出力してほしいこと】",
+        "1. 事前問診・対応シート（主訴/希望、重点/強さ、NG/注意点、対応後メモ）",
+        "2. よくある問い合わせへの返信テンプレ（予約確定、料金/時間、キャンセル/遅刻、体調/注意確認、初回案内、アフターフォロー）"
+      ].join("\n");
+
+      $("outPrompt").textContent = promptText;
     }
 
-    /**
-     * 出力タブの切り替え
-     */
-    function setActiveTab(tabKey) {
-      state.activeTab = tabKey;
-
-      els.tabBtns.forEach((btn) => {
-        const selected = btn.dataset.tab === tabKey;
-        btn.setAttribute('aria-selected', String(selected));
-        btn.className = selected
-          ? 'tab-btn shrink-0 rounded-t-xl border-x border-t border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-pink-700 sm:text-sm'
-          : 'tab-btn shrink-0 rounded-t-xl border border-transparent px-4 py-2.5 text-xs font-semibold text-slate-600 hover:text-slate-900 sm:text-sm';
-      });
-
-      els.tabPanelSheet.classList.toggle('hidden', tabKey !== 'sheet');
-      els.tabPanelReply.classList.toggle('hidden', tabKey !== 'reply');
-      els.tabPanelPrompt.classList.toggle('hidden', tabKey !== 'prompt');
-    }
-
-    /**
-     * サンプルデータを読み込んで即生成
-     */
-    function loadSampleAndGenerate() {
-      els.storeName.value = SAMPLE_DATA.storeName;
-      els.storeRules.value = SAMPLE_DATA.storeRules;
-      els.intakeMemo.value = SAMPLE_DATA.intakeMemo;
-      setTone(SAMPLE_DATA.tone);
-      renderAll();
-      showToast('サンプルデータを読み込んで生成しました！');
-    }
-
-    /**
-     * 入力フォームをクリアして再描画
-     */
-    function clearForm() {
-      els.storeName.value = '';
-      els.storeRules.value = '';
-      els.intakeMemo.value = '';
-      renderAll();
-      showToast('入力内容をクリアしました');
-    }
-
-    // イベントリスナー登録
-    function bindEvents() {
-      els.loadSampleBtn.addEventListener('click', loadSampleAndGenerate);
-      els.clearFormBtn.addEventListener('click', clearForm);
-      els.generateBtn.addEventListener('click', () => {
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        $("shopName").value = p.shopName;
+        $("rules").value = p.rules;
+        $("customerMemo").value = p.customerMemo;
+        $("afterMemo").value = p.afterMemo;
         renderAll();
-        showToast('最新の入力内容で生成しました！');
+        showToast("プリセットを切り替えたよっ✨");
       });
-
-      // 入力変更時にリアルタイム反映
-      [els.storeName, els.storeRules, els.intakeMemo].forEach((input) => {
-        input.addEventListener('input', renderAll);
-      });
-
-      // トーン切替
-      els.toneBtns.forEach((btn) => {
-        btn.addEventListener('click', () => setTone(btn.dataset.tone));
-      });
-
-      // タブ切替
-      els.tabBtns.forEach((btn) => {
-        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
-      });
-
-      // シートコピー
-      els.copySheetBtn.addEventListener('click', () => {
-        copyTextToClipboard(els.sheetPlainText.textContent, '事前問診・施術メモシートをコピーしました！');
-      });
-
-      // 4種テンプレ個別コピー
-      document.querySelectorAll('.copy-tpl-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.dataset.copyTarget;
-          const targetEl = document.getElementById(targetId);
-          copyTextToClipboard(targetEl ? targetEl.textContent : '', '返信テンプレをコピーしました！');
-        });
-      });
-
-      // AIプロンプトコピー
-      els.copyPromptBtn.addEventListener('click', () => {
-        copyTextToClipboard(els.generatedPromptBox.textContent, 'AIプロンプトをコピーしました！');
-      });
-    }
-
-    // 初期起動
-    document.addEventListener('DOMContentLoaded', () => {
-      bindEvents();
-      // 初回はサンプルを自動投入して、開いた瞬間に触ってイメージできる状態にする
-      loadSampleAndGenerate();
     });
+
+    document.querySelectorAll(".tab-btn").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        $("tab-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    $("generateBtn").addEventListener("click", () => {
+      renderAll();
+      showToast("整理＆テンプレ生成完了っ🔥");
+    });
+
+    $("resetSampleBtn").addEventListener("click", () => {
+      const active = document.querySelector(".preset-btn.active")?.dataset.preset || "massage";
+      const p = PRESETS[active];
+      $("shopName").value = p.shopName;
+      $("rules").value = p.rules;
+      $("customerMemo").value = p.customerMemo;
+      $("afterMemo").value = p.afterMemo;
+      renderAll();
+      showToast("サンプルを読み込んだよっ✨");
+    });
+
+    $("clearBtn").addEventListener("click", () => {
+      $("rules").value = "";
+      $("customerMemo").value = "";
+      $("afterMemo").value = "";
+      renderAll();
+      showToast("入力をクリアしたよ");
+    });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy-target]");
+      if (!btn) return;
+      const target = $(btn.dataset.copyTarget);
+      if (!target) return;
+      navigator.clipboard?.writeText(target.textContent || "").catch(() => {});
+      showToast("コピーしたよっ✨");
+    });
+
+    renderAll();
   </script>
 </body>
 </html>
